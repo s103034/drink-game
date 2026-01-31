@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>飲料調製 SOP 遊戲</title>
+<style>
+body {
+  margin: 0;
+  font-family: sans-serif;
+  background: #f7f7f7;
+}
+h2 { text-align: center; }
+button { margin: 10px; padding: 8px 12px; }
+.area {
+  background: white;
+  border-radius: 10px;
+  padding: 10px;
+  margin: 10px;
+}
+.materials, .dropzone {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  align-items: center;
+}
+.dropzone {
+  min-height: 100px;
+  border: 2px dashed #bbb;
+  background: #fafafa;
+}
+.item {
+  min-width: 90px;
+  padding: 6px;
+  background: #eaeaea;
+  text-align: center;
+  border-radius: 8px;
+  cursor: grab;
+}
+.label { margin-top: 4px; font-size: 14px; }
+.result { text-align: center; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<audio id="bgm" src="in-the-caffee-186198.mp3" loop></audio>
+<button onclick="playMusic()">🎵 播放音樂</button>
+
+<!-- 直注法 -->
+<div id="recipe1" class="recipe-area">
+  <h2>直注法調製</h2>
+  <div class="area">
+    <h4>材料</h4>
+    <div class="materials">
+      <div class="item" draggable="true" data-name="杯子"><img src="cup.png" width="80"><div class="label">杯子</div></div>
+      <div class="item" draggable="true" data-name="冰塊"><img src="ice.png" width="80"><div class="label">冰塊</div></div>
+      <div class="item" draggable="true" data-name="茶湯"><img src="tea.png" width="80"><div class="label">茶湯</div></div>
+      <div class="item" draggable="true" data-name="材料"><img src="ingredient.png" width="80"><div class="label">材料</div></div>
+      <div class="item" draggable="true" data-name="攪拌"><img src="stir.png" width="80"><div class="label">攪拌</div></div>
+    </div>
+  </div>
+  <div class="area">
+    <h4>調製順序</h4>
+    <div class="dropzone"><span style="color:#aaa;">請依序拖曳材料到這裡</span></div>
+    <div class="result" id="result1"></div>
+  </div>
+  <button onclick="nextRecipe(2)">➡️ 前往搖盪法</button>
+</div>
+
+<!-- 搖盪法 -->
+<div id="recipe2" class="recipe-area" style="display:none;">
+  <h2>搖盪法調製</h2>
+  <div class="area">
+    <h4>材料</h4>
+    <div class="materials">
+      <div class="item" draggable="true" data-name="茶湯"><img src="tea infuser.png" width="80"><div class="label">茶湯</div></div>
+      <div class="item" draggable="true" data-name="奶精粉"><img src="creamer.png" width="80"><div class="label">奶精粉</div></div>
+      <div class="item" draggable="true" data-name="冰塊"><img src="ice.png" width="80"><div class="label">冰塊</div></div>
+      <div class="item" draggable="true" data-name="材料"><img src="ingredient.png" width="80"><div class="label">材料</div></div>
+      <div class="item" draggable="true" data-name="搖盪"><img src="shaker.png" width="80"><div class="label">搖盪</div></div>
+    </div>
+  </div>
+  <div class="area">
+    <h4>調製順序</h4>
+    <div class="dropzone"><span style="color:#aaa;">請依序拖曳材料到這裡</span></div>
+    <div class="result" id="result2"></div>
+  </div>
+  <button onclick="prevRecipe(1)">⬅️ 返回直注法</button>
+  <button onclick="nextRecipe(3)">➡️ 前往注入法</button>
+</div>
+
+<!-- 注入法 -->
+<div id="recipe3" class="recipe-area" style="display:none;">
+  <h2>注入法調製</h2>
+  <div class="area">
+    <h4>材料</h4>
+    <div class="materials">
+     <div class="item" draggable="true" data-name="溫杯"><img src="gaiwan.png" width="80"><div class="label">溫杯</div></div>
+      <div class="item" draggable="true" data-name="材料"><img src="tea leaves.png" width="80"><div class="label">材料</div></div>
+      <div class="item" draggable="true" data-name="熱水"><img src="boiling water.png" width="80"><div class="label">熱水</div></div>
+      <div class="item" draggable="true" data-name="入杯"><img src="gaiwan.png" width="80"><div class="label">入杯</div></div>
+    </div>
+  </div>
+  <div class="area">
+    <h4>調製順序</h4>
+    <div class="dropzone"><span style="color:#aaa;">請依序拖曳材料到這裡</span></div>
+    <div class="result" id="result3"></div>
+  </div>
+  <button onclick="prevRecipe(2)">⬅️ 返回搖盪法</button>
+  <button onclick="nextRecipe(4)">➡️ 前往攪拌法</button>
+</div>
+
+<!-- 攪拌法 -->
+<div id="recipe4" class="recipe-area" style="display:none;">
+  <h2>攪拌法調製</h2>
+  <div class="area">
+    <h4>材料</h4>
+    <div class="materials">
+      <div class="item" draggable="true" data-name="溫杯"><img src="preheat the cup.png" width="80"><div class="label">溫杯</div></div>
+      <div class="item" draggable="true" data-name="材料"><img src="ingredient.png" width="80"><div class="label">材料</div></div>
+      <div class="item" draggable="true" data-name="熱水"><img src="boiling water.png" width="80"><div class="label">熱水</div></div>
+      <div class="item" draggable="true" data-name="攪拌"><img src="stir.png" width="80"><div class="label">攪拌</div></div>
+      <div class="item" draggable="true" data-name="入杯"><img src="preheat the cup.png" width="80"><div class="label">入杯</div></div>
+    </div>
+  </div>
+  <div class="area">
+    <h4>調製順序</h4>
+    <div class="dropzone"><span style="color:#aaa;">請依序拖曳材料到這裡</span></div>
+    <div class="result" id="result4"></div>
+  </div>
+  <button onclick="prevRecipe(3)">⬅️ 返回注入法</button>
+  <button onclick="nextRecipe(5)">➡️ 前往電動攪拌法</button>
+</div>
+
+<!-- 電動攪拌法 -->
+<div id="recipe5" class="recipe-area" style="display:none;">
+  <h2>電動攪拌法調製</h2>
+  <div class="area">
+    <h4>材料</h4>
+    <div class="materials">
+      <div class="item" draggable="true" data-name="材料"><img src="ingredient.png" width="80"><div class="label">材料</div></div>
+      <div class="item" draggable="true" data-name="冰塊"><img src="ice.png" width="80"><div class="label">冰塊</div></div>
+      <div class="item" draggable="true" data-name="攪打"><img src="blender.png" width="80"><div class="label">攪打</div></div>
+    </div>
+  </div>
+  <div class="area">
+    <h4>調製順序</h4>
+    <div class="dropzone"><span style="color:#aaa;">請依序拖曳材料到這裡</span></div>
+    <div class="result" id="result5"></div>
+  </div>
+  <button onclick="prevRecipe(4)">⬅️ 返回攪拌法</button>
+</div>
+
+<script>
+function playMusic() {
+  const bgm = document.getElementById("bgm");
+  bgm.volume = 0.5;
+  bgm.play();
+}
+
+const recipes = {
+  1: {correct:["杯子","冰塊","茶湯","材料","攪拌"], images:{"杯子":"cup.png","冰塊":"ice.png","茶湯":"tea.png","材料":"ingredient.png","攪拌":"stir.png"}, container:"recipe1", result:"result1"},
+  2: {correct:["茶湯","奶精粉","冰塊","材料","搖盪"], images:{"茶湯":"tea infuser.png","奶精粉":"creamer.png","冰塊":"ice.png","材料":"ingredient.png","搖盪":"shaker.png"}, container:"recipe2", result:"result2"},
+  3: {correct:["溫杯","材料","熱水","入杯"], images:{"溫杯":"gaiwan.png","材料":"tea leaves.png","熱水":"boiling water.png","入杯":"cup.png"}, container:"recipe3", result:"result3"},
+  4: {correct:["溫杯","材料","熱水","攪拌","入杯"], images:{"溫杯":"preheat the cup.png","材料":"ingredient.png","熱水":"boiling water.png","攪拌":"stir.png","入杯":"preheat the cup.png"}, container:"recipe4", result:"result4"},
+  5: {correct:["材料","冰塊","攪打"], images:{"材料":"ingredient.png","冰塊":"ice.png","攪打":"blender.png"}, container:"recipe5", result:"result5"}
+};
+
+function initDragAndDrop(n){
+  let userOrder = [];
+  const dropzone = document.querySelector('#'+recipes[n].container+' .dropzone');
+  const imgMap = recipes[n].images;
+  const correctOrder = recipes[n].correct;
+
+  document.querySelectorAll('#'+recipes[n].container+' .item').forEach(item=>{
+    item.addEventListener('dragstart', e=>{
+      e.dataTransfer.setData('text', item.dataset.name);
+    });
+  });
+
+  dropzone.addEventListener('dragover', e=>e.preventDefault());
+  dropzone.addEventListener('drop', e=>{
+    e.preventDefault();
+    const name = e.dataTransfer.getData('text');
+    userOrder.push(name);
+
+    const div = document.createElement('div');
+    div.className='item';
+    div.innerHTML=`<img src="${imgMap[name]}" width="80"><div class="label">${name}</div>`;
+    dropzone.appendChild(div);
+
+    const result = document.getElementById(recipes[n].result);
+    for(let i=0;i<userOrder.length;i++){
+      if(userOrder[i]!==correctOrder[i]){
+        result.textContent=`❌ 這一步應該是「${correctOrder[i]}」，請重新操作`;
+        result.style.color='red';
+        userOrder=[];
+        dropzone.innerHTML='<span style="color:#aaa;">請依序拖曳材料到這裡</span>';
+        return;
+      }
+    }
+    if(userOrder.length===correctOrder.length){
+      result.textContent="✅ 調製完成！順序正確";
+      result.style.color="green";
+    }else{
+      result.textContent="✔ 目前順序正確，請繼續";
+      result.style.color="blue";
+    }
+  });
+}
+
+function nextRecipe(n){
+  for(let i=1;i<=5;i++){
+    document.getElementById(recipes[i].container).style.display='none';
+  }
+  document.getElementById(recipes[n].container).style.display='block';
+  initDragAndDrop(n);
+}
+
+function prevRecipe(n){
+  for(let i=1;i<=5;i++){
+    document.getElementById(recipes[i].container).style.display='none';
+  }
+  document.getElementById(recipes[n].container).style.display='block';
+  initDragAndDrop(n);
+}
+
+initDragAndDrop(1);
+</script>
+
+</body>
+</html>
